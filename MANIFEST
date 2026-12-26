@@ -25,7 +25,7 @@ SU3HOB-ladder -- file manifest
                         osbrac.f90 from Mendeley Data 4m594wzv94, not
                         distributed here)
   bench/ndsu3lib_cmp.f90  comparison with isofactors from ndsu3lib (needs its
-                        source, not distributed here, and GSL)
+                        source and WIGXJPF, not distributed here)
 
   .gitignore         build products, LaTeX intermediates and doc/
   .zenodo.json       archive metadata (title, authors, licence) used by
@@ -50,7 +50,7 @@ SU3HOB-ladder -- file manifest
         output of bench/efros_cmp.  Table 5.
     ladder_vs_ndsu3lib_E36.log
         output of bench/ndsu3lib_cmp for ndsu3lib compiled in double and in
-        quadruple precision.  Table 6.
+        quadruple precision, with WIGXJPF.  Table 6.
 
                      Measured with version 1.0.  The columns for the ladder
                      route are superseded by the logs above; the columns for

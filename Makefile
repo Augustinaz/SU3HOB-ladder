@@ -81,16 +81,20 @@ efros: $(OBJ) bench/efros_cmp.f90
 	$(FC) $(FFLAGS) -w -o bench/efros_cmp bench/efros_cmp.f90 $(OSBRAC) $(OBJ) $(LAPACK)
 
 # Comparison with ndsu3lib (github.com/nd-nuclear-theory/ndsu3lib, MIT, not
-# distributed here; needs GSL): make ndsu3lib NDSU3LIB=/path/to/ndsu3lib
+# distributed here) and WIGXJPF (fy.chalmers.se/subatom/wigxjpf, LGPL, not
+# distributed here; build it first with: make lib/libwigxjpf.a mod/fwigxjpf.mod):
+#   make ndsu3lib NDSU3LIB=/path/to/ndsu3lib WIGXJPF=/path/to/wigxjpf
 # NDPREC: NDSU3LIB_QUAD_GNU (double and quadruple) or NDSU3LIB_DBL (double only)
 NDSU3LIB ?= ndsu3lib
+WIGXJPF  ?= wigxjpf
 NDPREC   ?= NDSU3LIB_QUAD_GNU
 ndsu3lib: $(OBJ) bench/ndsu3lib_cmp.f90
-	$(FC) $(FFLAGS) -w -D$(NDPREC) -DNDSU3LIB_RACAH_GSL -DNDSU3LIB_WSO3_GSL \
+	$(FC) $(FFLAGS) -w -D$(NDPREC) -DNDSU3LIB_RACAH_WIGXJPF \
+	   -DNDSU3LIB_WSO3_WIGXJPF -I$(WIGXJPF)/mod \
 	   -o bench/ndsu3lib_cmp $(NDSU3LIB)/ndsu3lib_tools.F90 \
 	   $(NDSU3LIB)/ndsu3lib_coupling_canonical.F90 \
 	   $(NDSU3LIB)/ndsu3lib_coupling_su3so3.F90 \
-	   bench/ndsu3lib_cmp.f90 $(OBJ) -lgsl -lgslcblas $(LAPACK)
+	   bench/ndsu3lib_cmp.f90 $(OBJ) -L$(WIGXJPF)/lib -lwigxjpf $(LAPACK)
 
 clean:
 	rm -f *.o *.mod test_hob_su3 test_hob_highe hob $(BENCH) bench/efros_cmp bench/ndsu3lib_cmp test_hob_su3.out test_hob_su3.chk

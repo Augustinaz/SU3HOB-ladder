@@ -155,13 +155,22 @@ Further drivers:
 | `bench/ndsu3lib_cmp E [mode]` | the same brackets with the isofactors of [ndsu3lib](https://github.com/nd-nuclear-theory/ndsu3lib) (Herko et al., Eur. Phys. J. A **62** (2026) 95) |
 | `bench/efros_cmp E [nrep]` | comparison with the recursive program of V. D. Efros, Comput. Phys. Commun. **292** (2023) 108852 |
 
-`bench/ndsu3lib_cmp` needs the source of ndsu3lib (not distributed here) and GSL:
-`make ndsu3lib NDSU3LIB=/path/to/ndsu3lib`. `bench/efros_cmp` needs the file `osbrac.f90` from
+`bench/ndsu3lib_cmp` needs the source of ndsu3lib and the library
+[WIGXJPF](https://fy.chalmers.se/subatom/wigxjpf/) (neither is distributed here):
+`make ndsu3lib NDSU3LIB=/path/to/ndsu3lib WIGXJPF=/path/to/wigxjpf`. `bench/efros_cmp` needs the file `osbrac.f90` from
 [Mendeley Data 4m594wzv94](https://doi.org/10.17632/4m594wzv94.2) (GPLv3, not
 distributed here): `make efros OSBRAC=/path/to/osbrac.f90`. That program is faster
 for small shells and when all shells up to a given `E` are needed at once. This
 package is faster for a single shell beyond `E ~ 26` and for many values of `d`,
 and more accurate from `E = 16` on.
+
+## Changes in version 1.1.1
+
+- `bench/ndsu3lib_cmp` uses WIGXJPF instead of GSL for the SU(2) coefficients,
+  as the authors of ndsu3lib recommend. The double-precision 3*j* symbols of GSL
+  limited the accuracy of the comparison: with WIGXJPF the orthonormality error
+  of the ndsu3lib route at `E = 36` is 8.8 × 10⁻¹² instead of 9.2 × 10⁻¹⁰.
+- The library, the other drivers and their results are unchanged.
 
 ## Changes in version 1.1
 
