@@ -46,8 +46,11 @@ SU(3) ⊃ SO(3) classification. Hence
 | highest weights | `ker J+` in the block `M = J` |
 | the rest | obtained by lowering with `J-` |
 
-The kernel comes from the Gram matrix `G = J-J+ = J^2 - M(M+1)`, whose exact
-eigenvalues are `J'(J'+1) - M(M+1)`, so the rank decision is never marginal.
+The multiplets are constructed from the largest `J` downwards. In the block
+`M = J` the members of all multiplets `J' > J` are then already known, and the
+kernel is the orthogonal complement of their span, found by Gram-Schmidt
+orthogonalization. Lowering amplifies any admixture of a multiplet `J' > J`, by
+up to `binomial(J+J', 2J)`, so that admixture is projected out after every step.
 Lowering — rather than solving each `M` separately — is what fixes **one**
 consistent multiplicity label `alpha` across the whole tower.
 
@@ -61,14 +64,14 @@ which sets out the construction step by step.
 ## Build and test
 
 ```sh
-make            # builds test_hob_su3 and hob
-make check      # runs the validation driver, compares with the reference
-make bench      # builds the timing / accuracy driver in bench/
+make            # builds test_hob_su3, test_hob_highe and hob
+make check      # runs the validation driver; all errors must be below 1e-12
+make bench      # builds the timing / accuracy drivers in bench/
 make clean
 ```
 
 Only a Fortran 2008 compiler is required for the library and the CLI.
-BLAS/LAPACK is needed for `bench/` only (`dsyev` and `matmul`).
+BLAS/LAPACK is needed for `bench/` only.
 
 To use a compiler other than `gfortran`:
 
@@ -125,6 +128,8 @@ Test 2 is necessary but **not** sufficient: it vanishes identically under a
 spurious orthogonal rotation of a block, so it bounds only the non-orthogonal
 part of the error. Tests 4 and 5 are the ones that close that gap.
 
+`test_hob_highe` makes tests 2 and 4 block by block, for `L = E/2` up to `E = 26`.
+
 ## Benchmarks
 
 ```sh
@@ -136,10 +141,39 @@ Representative single-core figures (`gfortran -O2`):
 
 | E | prepare | evaluate | `max｜HOB.HOB^T - I｜` |
 |---:|---:|---:|---:|
-| 30 | 0.16 s | 0.14 s | 1.5 × 10⁻¹⁰ |
-| 50 | 5.9 s | 7.1 s | 1.8 × 10⁻⁶ |
+| 30 | 0.032 s | 0.027 s | 6.0 × 10⁻¹⁵ |
+| 50 | 0.57 s | 1.02 s | 1.1 × 10⁻¹⁴ |
 
-The whole `E <= 50` range is reachable; accuracy degrades smoothly.
+All blocks with `E <= 50` take 12 s together.
+
+Further drivers:
+
+| driver | purpose |
+|---|---|
+| `bench/kam_orth E` | orthonormality of the ladder and classical routes and their largest difference (10 min at `E = 32`) |
+| `bench/cfp_ladder E [nrep]` | times, orthonormality and three-particle CFP eigenvalue errors of one shell |
+| `bench/ndsu3lib_cmp E [mode]` | the same brackets with the isofactors of [ndsu3lib](https://github.com/nd-nuclear-theory/ndsu3lib) (Herko et al., Eur. Phys. J. A **62** (2026) 95) |
+| `bench/efros_cmp E [nrep]` | comparison with the recursive program of V. D. Efros, Comput. Phys. Commun. **292** (2023) 108852 |
+
+`bench/ndsu3lib_cmp` needs the source of ndsu3lib (not distributed here) and GSL:
+`make ndsu3lib NDSU3LIB=/path/to/ndsu3lib`. `bench/efros_cmp` needs the file `osbrac.f90` from
+[Mendeley Data 4m594wzv94](https://doi.org/10.17632/4m594wzv94.2) (GPLv3, not
+distributed here): `make efros OSBRAC=/path/to/osbrac.f90`. That program is faster
+for small shells and when all shells up to a given `E` are needed at once. This
+package is faster for a single shell beyond `E ~ 26` and for many values of `d`,
+and more accurate from `E = 16` on.
+
+## Changes in version 1.1
+
+- Highest weights from the orthogonal complement instead of a Jacobi
+  diagonalization; projection after every lowering step; Wigner *d*-functions
+  summed in quadruple precision and tabulated once per `(E, d)`. The
+  orthonormality error at `E = 50` falls from 1.8 × 10⁻⁶ to 1.1 × 10⁻¹⁴.
+- One matrix product per pair of blocks, and only half of the symmetric bracket
+  matrix is calculated. The `E = 50` shell takes 1.6 s instead of 13 s.
+- New drivers `test_hob_highe`, `bench/kam_orth`, `bench/cfp_ladder`, `bench/efros_cmp` and
+  `bench/ndsu3lib_cmp`.
+- The public interface is unchanged.
 
 ## Accompanying article
 
@@ -159,12 +193,13 @@ The measurement logs from the runs behind every table are in `logs/`, and
 
 | file | contents |
 |---|---|
-| `hob_su3.f90` | the method: coupled basis, `J+` construction, kernel + lowering, Wigner *d*-functions, bracket assembly |
+| `hob_su3.f90` | the method: coupled basis, `J+` construction, highest weights + lowering, Wigner *d*-functions, bracket assembly |
 | `WignerSymbol.f90` | SU(2) Clebsch–Gordan coefficients, used to build the `J+` matrix elements. Bundled unmodified from [WignerSymbol](https://github.com/0382/WignerSymbol), Copyright (c) 2022 0382, MIT License |
 | `tmb_kam.f90` | the classical Talmi–Moshinsky bracket (see below). Used only by the validation driver; the library itself does not depend on it |
 | `hob.f90` | command-line front end |
 | `test_hob_su3.f90` | validation driver; `test_hob_su3.ref` is its stored reference output |
-| `bench/` | timing and accuracy driver |
+| `test_hob_highe.f90` | block-by-block validation driver |
+| `bench/` | timing and accuracy drivers |
 | `logs/` | measurement logs behind the tables of the article |
 
 `tmb_kam.f90` implements the compact expression of Kamuntavičius et al.,

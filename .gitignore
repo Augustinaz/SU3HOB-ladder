@@ -6,6 +6,11 @@
 /test_hob_su3.out
 /test_hob_su3.chk
 /bench/ladder
+/bench/kam_orth
+/bench/cfp_ladder
+/bench/efros_cmp
+/bench/ndsu3lib_cmp
+/test_hob_highe
 
 # LaTeX intermediates
 *.aux
@@ -18,3 +23,4 @@
 
 # not distributed
 doc/
+external libs/

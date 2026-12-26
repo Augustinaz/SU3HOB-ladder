@@ -26,6 +26,8 @@ program hob
         read (arg, *) L
         call get_command_argument(3, arg)
         read (arg, *) d
+        if (E < 0 .or. L < 0) call fail('E and L must not be negative')
+        call check_d(d)
         call hob_init(E)
         call hob_prepare(E, L, S)
         if (S%b%ntot == 0) then
@@ -56,6 +58,9 @@ program hob
             write (*, '(a)') 'error: e1+e2 /= e1''+e2'''
             stop 1
         end if
+        call check_d(d)
+        call check_state(q(1), q(2), q(3), q(4), L)
+        call check_state(q(5), q(6), q(7), q(8), L)
         call hob_init(E)
         call hob_prepare(E, L, S)
         val = hob_bracket(S, q(1), q(2), q(3), q(4), q(5), q(6), q(7), q(8), d)
@@ -65,5 +70,29 @@ program hob
         write (*, '(a)') '       hob e1 l1 e2 l2 e1'' l1'' e2'' l2'' L d'
         stop 1
     end if
+
+contains
+
+    subroutine fail(msg)
+        character(len=*), intent(in) :: msg
+        write (*, '(a)') 'error: '//msg
+        stop 1
+    end subroutine fail
+
+    subroutine check_d(d)
+        real(kind=8), intent(in) :: d
+        if (.not. (d >= 0.d0 .and. d <= huge(d))) &
+            call fail('d must be finite and not negative')
+    end subroutine check_d
+
+    ! l = e, e-2, ..., 1 or 0 for both oscillators, |l1-l2| <= L <= l1+l2
+    subroutine check_state(e1, l1, e2, l2, L)
+        integer, intent(in) :: e1, l1, e2, l2, L
+        if (min(l1, l2) < 0 .or. l1 > e1 .or. l2 > e2 .or. &
+            mod(e1 - l1, 2) /= 0 .or. mod(e2 - l2, 2) /= 0) &
+            call fail('each l must be one of e, e-2, ..., 1 or 0')
+        if (L < abs(l1 - l2) .or. L > l1 + l2) &
+            call fail('l1 and l2 do not couple to L')
+    end subroutine check_state
 
 end program hob
